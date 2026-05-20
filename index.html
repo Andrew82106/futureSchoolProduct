@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MalGuard-RL 多模态恶意软件智能检测与鲁棒性评估平台</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- 背景网格与光晕特效 -->
+  <div class="cyber-grid"></div>
+  <div class="cyber-glow-orb purple-orb"></div>
+  <div class="cyber-glow-orb blue-orb"></div>
+
+  <div class="app-container">
+    <!-- 1. 左侧浮动导航栏 -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M12 8v4"/>
+            <path d="M12 16h.01"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>MalGuard-RL</h1>
+          <span>多模态安全评估系统</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="dashboard">
+          <svg viewBox="0 0 24 24" class="icon"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>安全态势</span>
+        </button>
+        <button class="nav-item" data-tab="detection">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>样本检测</span>
+        </button>
+        <button class="nav-item" data-tab="analysis">
+          <svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>多模态分析</span>
+        </button>
+        <button class="nav-item" data-tab="evaluation">
+          <svg viewBox="0 0 24 24" class="icon"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>鲁棒性评估</span>
+        </button>
+        <button class="nav-item" data-tab="incidents">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>风险事件</span>
+        </button>
+        <button class="nav-item" data-tab="hardening">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 11 11 13 15 9"/></svg>
+          <span>模型加固</span>
+        </button>
+        <button class="nav-item" data-tab="reports">
+          <svg viewBox="0 0 24 24" class="icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <span>报告中心</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <svg viewBox="0 0 24 24" class="icon"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>系统配置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="engine-indicator">
+          <span class="pulse-dot"></span>
+          <span>DQN 决策引擎已就绪</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 2. 主页面区 -->
+    <main class="main-content">
+      <!-- 头部 -->
+      <header class="app-header">
+        <div class="header-title">
+          <h2 id="current-view-title">安全态势总览</h2>
+          <p id="current-view-subtitle">实时监控多模态检测状态与鲁棒性评分</p>
+        </div>
+        <div class="header-actions">
+          <div class="search-bar">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="搜索样本 / 事件 / 报告...">
+          </div>
+          <div class="status-pill text-green">
+            <span class="dot dot-green"></span>
+            <span>系统运行正常</span>
+          </div>
+          <div class="user-profile">
+            <div class="avatar">SA</div>
+            <div class="user-info">
+              <span class="username">安全分析官</span>
+              <span class="role">安全团队指挥</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 选项卡展示区 -->
+      <div class="tab-viewport">
+        
+        <!-- ======================= 1. 安全态势 (Dashboard) ======================= -->
+        <section id="tab-dashboard" class="tab-panel active">
+          <!-- 核心指标卡片 -->
+          <div class="metrics-grid">
+            <div class="metric-card glass-panel">
+              <div class="metric-header">
+                <span>今日检测样本</span>
+                <span class="metric-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+              </div>
+              <div class="metric-value" id="stat-checked">0</div>
+              <div class="metric-footer text-green">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                <span>较昨日上升 14.2%</span>
+              </div>
+            </div>
+
+            <div class="metric-card glass-panel">
+              <div class="metric-header">
+                <span>恶意样本检出</span>
+                <span class="metric-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></span>
+              </div>
+              <div class="metric-value text-red" id="stat-malicious">0</div>
+              <div class="metric-footer text-red">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                <span>检出率 29.28%</span>
+              </div>
+            </div>
+
+            <div class="metric-card glass-panel">
+              <div class="metric-header">
+                <span>高风险逃逸隐患</span>
+                <span class="metric-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              </div>
+              <div class="metric-value text-orange" id="stat-highrisk">0</div>
+              <div class="metric-footer text-orange">
+                <span class="dot dot-orange"></span>
+                <span>急需实施模型加固</span>
+              </div>
+            </div>
+
+            <div class="metric-card glass-panel">
+              <div class="metric-header">
+                <span>模型整体鲁棒性评分</span>
+                <span class="metric-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+              </div>
+              <div class="metric-value text-purple" id="stat-robustness">0%</div>
+              <div class="metric-footer text-gray">
+                <span>加权综合安全阈值：80%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 双栏可视化 -->
+          <div class="dashboard-grid">
+            <!-- 左栏: 趋势与家族 -->
+            <div class="dashboard-left">
+              <!-- 模型安全风险趋势 -->
+              <div class="chart-container glass-panel">
+                <div class="chart-header">
+                  <h3>模型安全检测与逃逸风险趋势</h3>
+                  <div class="chart-legend">
+                    <span class="legend-item"><span class="legend-dot blue"></span>检测样本数</span>
+                    <span class="legend-item"><span class="legend-dot red"></span>恶意样本数</span>
+                    <span class="legend-item"><span class="legend-dot orange"></span>高危绕过事件</span>
+                  </div>
+                </div>
+                <div class="svg-chart-wrapper" id="trend-chart-box">
+                  <!-- SVG Dynamic Chart will be drawn here -->
+                </div>
+              </div>
+
+              <!-- 家族分布 -->
+              <div class="chart-container glass-panel">
+                <div class="chart-header">
+                  <h3>恶意软件家族分布 (基于论文基准数据集)</h3>
+                </div>
+                <div class="family-distribution-box">
+                  <div class="pie-chart-wrapper" id="pie-chart-box">
+                    <!-- SVG Pie Chart -->
+                  </div>
+                  <div class="family-legend-grid" id="family-legend-box">
+                    <!-- Dynamic Legends -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右栏: 模型状态 & 事件 -->
+            <div class="dashboard-right">
+              <!-- 系统检测引擎健康度 -->
+              <div class="list-container glass-panel">
+                <div class="list-header">
+                  <h3>检测引擎 (多模态融合模型) 健康状态</h3>
+                </div>
+                <div class="model-status-list" id="engine-status-list">
+                  <!-- Dynamic Engines -->
+                </div>
+              </div>
+
+              <!-- 系统警告警报 -->
+              <div class="warning-alert-card border-red glass-panel">
+                <div class="alert-icon red">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div class="alert-body">
+                  <h4>当前系统风险评估：<span class="text-orange" id="system-risk-level">计算中</span></h4>
+                  <p id="system-risk-reason">提取中...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部: 最近高风险样本 -->
+          <div class="recent-table-container glass-panel">
+            <div class="table-header">
+              <h3>最近发生跨模态绕过高危样本</h3>
+              <button class="btn btn-secondary btn-sm" onclick="appRouter('incidents')">管理所有风险事件</button>
+            </div>
+            <div class="table-responsive">
+              <table class="cyber-table">
+                <thead>
+                  <tr>
+                    <th>样本名称</th>
+                    <th>预测软件家族</th>
+                    <th>检测置信度</th>
+                    <th>逃逸评估风险</th>
+                    <th>录入时间</th>
+                    <th>当前状态</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-incident-table">
+                  <!-- Mock Rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================= 2. 样本检测中心 (Detection) ======================= -->
+        <section id="tab-detection" class="tab-panel">
+          <div class="detection-layout">
+            <!-- 左侧：上传区与基础信息 -->
+            <div class="detection-left">
+              <div class="glass-panel upload-card" id="drop-zone">
+                <div class="upload-icon">
+                  <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <h3>拖拽或点击上传 PE 样本文件</h3>
+                <p>支持格式: .exe / .dll / .sys，最大文件大小限 100MB</p>
+                <div class="upload-actions">
+                  <button class="btn btn-primary" id="btn-upload-file">选择本地文件</button>
+                  <span class="text-gray" style="margin: 0 10px;">或</span>
+                  <button class="btn btn-secondary" id="btn-select-mock">导入内置评估样本</button>
+                </div>
+                <input type="file" id="file-input" style="display: none;" accept=".exe,.dll,.sys">
+              </div>
+
+              <!-- 上传动画进度条 -->
+              <div class="glass-panel progress-card hidden" id="upload-progress-card">
+                <div class="progress-info">
+                  <span class="info-filename" id="progress-filename">sample.exe</span>
+                  <span class="info-percent" id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" id="progress-fill" style="width: 0%;"></div>
+                </div>
+                <p class="progress-status-msg" id="progress-status-msg">准备读取文件二进制流...</p>
+              </div>
+
+              <!-- PE 文件基础特征信息 -->
+              <div class="glass-panel pe-info-card hidden" id="pe-info-card">
+                <div class="card-header">
+                  <h3>PE 文件静态基础结构元数据</h3>
+                  <span class="badge badge-blue">分析完成</span>
+                </div>
+                <div class="pe-meta-grid">
+                  <div class="meta-item"><span>文件名</span><strong id="pe-name">-</strong></div>
+                  <div class="meta-item"><span>文件类型</span><strong id="pe-type">-</strong></div>
+                  <div class="meta-item"><span>文件大小</span><strong id="pe-size">-</strong></div>
+                  <div class="meta-item"><span>导入函数表</span><strong id="pe-imports">-</strong></div>
+                  <div class="meta-item"><span>MD5</span><strong class="code-font" id="pe-md5">-</strong></div>
+                  <div class="meta-item"><span>SHA-256</span><strong class="code-font" id="pe-sha256">-</strong></div>
+                </div>
+
+                <h4 style="margin: 15px 0 10px 0; color: #00F2FE;">节区结构分布 (Sections Entropy)</h4>
+                <div class="table-responsive">
+                  <table class="cyber-table table-condensed">
+                    <thead>
+                      <tr>
+                        <th>段名称</th>
+                        <th>大小</th>
+                        <th>信息熵</th>
+                        <th>可执行属性</th>
+                      </tr>
+                    </thead>
+                    <tbody id="pe-sections-table">
+                      <!-- Section info -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右侧：检测判断看板 -->
+            <div class="detection-right">
+              <!-- 检测主结论 -->
+              <div class="glass-panel detection-result-card hidden" id="detection-result-card">
+                <div class="result-header">
+                  <span>多模态融合检测判决</span>
+                  <span class="badge" id="detection-badge-risk">高危</span>
+                </div>
+                <div class="result-display">
+                  <div class="result-status" id="detection-main-verdict">恶意软件</div>
+                  <div class="result-desc">判定所属家族：<strong class="text-red" id="detection-verdict-family">Ramnit</strong></div>
+                  <div class="result-meter">
+                    <div class="meter-label">
+                      <span>综合决策置信度</span>
+                      <span id="detection-confidence-val">97.38%</span>
+                    </div>
+                    <div class="meter-bg">
+                      <div class="meter-fill" id="detection-confidence-fill" style="width: 97.38%;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card-footer-buttons">
+                  <button class="btn btn-primary btn-block" id="btn-go-analyze">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    查看可解释性多模态分析证据
+                  </button>
+                  <button class="btn btn-secondary btn-block" id="btn-go-evaluate">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    开启模型对抗鲁棒性评估
+                  </button>
+                </div>
+              </div>
+
+              <!-- 三大引擎投票结果 -->
+              <div class="glass-panel detection-engines-card hidden" id="detection-engines-card">
+                <div class="card-header">
+                  <h3>多检测引擎投票细则</h3>
+                </div>
+                <div class="engine-votes-list" id="detection-engine-votes">
+                  <!-- Dynamic Engines Votes -->
+                </div>
+              </div>
+
+              <!-- 占位等待提示 -->
+              <div class="glass-panel waiting-placeholder" id="detection-placeholder">
+                <div class="placeholder-animation">
+                  <div class="double-ring">
+                    <div></div>
+                    <div></div>
+                  </div>
+                </div>
+                <h4>等待接入可疑样本文件...</h4>
+                <p>请上传或者导入样本执行安全检测流程</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================= 3. 多模态分析中心 (Analysis) ======================= -->
+        <section id="tab-analysis" class="tab-panel">
+          <div class="analysis-alert" id="analysis-alert-bar">
+            <span>当前分析样本：<strong id="analysis-active-name">无</strong></span>
+            <button class="btn btn-secondary btn-sm" id="btn-change-analysis-sample">切换其他样本</button>
+          </div>
+
+          <div class="analysis-grid">
+            <!-- 左侧：静态灰度特征 -->
+            <div class="analysis-left glass-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>静态模态：PE 字节灰度图像分析</h3>
+                  <p class="text-gray text-xs">将 PE 文件的 binary 内容映射为 2D 像素矩阵，并提取纹理信息</p>
+                </div>
+                <div class="switch-control">
+                  <label class="switch">
+                    <input type="checkbox" id="toggle-gradcam" checked>
+                    <span class="slider round"></span>
+                  </label>
+                  <span class="switch-label">叠加热力图 (Grad-CAM)</span>
+                </div>
+              </div>
+
+              <div class="image-viewer-container">
+                <div class="canvas-wrapper">
+                  <canvas id="gray-canvas" width="256" height="256"></canvas>
+                  <div class="canvas-overlay" id="canvas-overlay"></div>
+                </div>
+                <div class="image-hotspot-panel">
+                  <h4>脆弱敏感区域提取 (Top Features)</h4>
+                  <ul class="hotspot-list" id="static-hotspot-list">
+                    <!-- Hotspots -->
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右侧：动态行为特征 -->
+            <div class="analysis-right glass-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>动态模态：沙箱执行 API 调用行为图</h3>
+                  <p class="text-gray text-xs">基于沙箱动态提取行为序列构建的图拓扑结构 (API Call Graph)</p>
+                </div>
+              </div>
+
+              <div class="graph-viewer-container">
+                <!-- SVG Network Topology Canvas -->
+                <div class="svg-graph-wrapper" id="api-graph-box">
+                  <svg id="api-svg" viewBox="0 0 500 350"></svg>
+                </div>
+
+                <!-- 悬浮侧板：节点探针 -->
+                <div class="node-inspector glass-panel" id="node-inspector">
+                  <div class="inspector-header">
+                    <h4 id="inspect-node-title">选择 API 节点</h4>
+                    <span class="badge" id="inspect-node-risk">低</span>
+                  </div>
+                  <div class="inspector-body">
+                    <div class="inspect-item"><span>API 类别</span><strong id="inspect-node-category">-</strong></div>
+                    <div class="inspect-item"><span>调用次数</span><strong id="inspect-node-calls">-</strong></div>
+                    <p class="inspect-desc" id="inspect-node-desc">在左侧拓扑图中，点击任意 API 节点查看行为安全影响深度解析。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部：融合决策权重 -->
+          <div class="glass-panel fusion-contribution-card">
+            <div class="panel-header">
+              <h3>跨模态层级决策权重贡献 (Explainable AI)</h3>
+              <p class="text-gray text-xs">展示多模态检测模型联合决策时静态特征与动态特征的贡献比例</p>
+            </div>
+            <div class="contribution-display">
+              <div class="contribution-bar-item">
+                <div class="bar-label">
+                  <span>静态灰度图像贡献度</span>
+                  <span id="contribution-static-val">43%</span>
+                </div>
+                <div class="bar-outer">
+                  <div class="bar-inner blue" id="contribution-static-bar" style="width: 43%;"></div>
+                </div>
+              </div>
+              <div class="contribution-bar-item">
+                <div class="bar-label">
+                  <span>动态行为拓扑图贡献度</span>
+                  <span id="contribution-dynamic-val">57%</span>
+                </div>
+                <div class="bar-outer">
+                  <div class="bar-inner purple" id="contribution-dynamic-bar" style="width: 57%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================= 4. 鲁棒性评估中心 (Evaluation) ======================= -->
+        <section id="tab-evaluation" class="tab-panel">
+          <div class="evaluation-layout">
+            <!-- 左侧：参数配置 -->
+            <div class="evaluation-config glass-panel">
+              <h3>跨模态压力测试评估配置</h3>
+              <p class="text-xs text-gray" style="margin-bottom: 20px;">基于 Dueling Double DQN 智能调度决策在动静态模态中添加对抗性扰动以检验模型鲁棒性极限。</p>
+
+              <form id="evaluation-config-form" onsubmit="return false;">
+                <div class="form-group">
+                  <label for="eval-select-sample">选择待测评估样本</label>
+                  <select class="form-control" id="eval-select-sample">
+                    <!-- select options populated via main.js -->
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="eval-select-model">目标评估模型引擎</label>
+                  <select class="form-control" id="eval-select-model">
+                    <!-- populated -->
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>静态特征扰动预算 (Image Perturb Budget)</label>
+                  <div class="range-selector">
+                    <span class="range-tag active" data-val="low">低扰动</span>
+                    <span class="range-tag" data-val="mid">中扰动</span>
+                    <span class="range-tag" data-val="high">高扰动</span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>图结构扰动预算 (Graph Perturb Budget)</label>
+                  <div class="range-selector">
+                    <span class="range-tag active" data-val="low">低扰动</span>
+                    <span class="range-tag" data-val="mid">中扰动</span>
+                    <span class="range-tag" data-val="high">高扰动</span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="eval-max-steps">强化学习最大评估步数 (Max Steps)</label>
+                  <input type="number" class="form-control" id="eval-max-steps" value="30" min="5" max="100">
+                </div>
+
+                <button class="btn btn-primary btn-block" id="btn-start-evaluation" style="margin-top: 25px; padding: 12px;">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  开始对抗压力评估
+                </button>
+              </form>
+            </div>
+
+            <!-- 中间：测试动态进程 -->
+            <div class="evaluation-process glass-panel">
+              <div class="panel-header">
+                <h3>强化学习压力测试测试过程</h3>
+                <span class="engine-indicator pulse-hidden" id="eval-running-indicator">
+                  <span class="pulse-dot"></span>
+                  <span>智能评估运行中...</span>
+                </span>
+              </div>
+
+              <!-- 动画折线图 -->
+              <div class="live-chart-container">
+                <div class="chart-y-axis">
+                  <span>100%</span>
+                  <span>75%</span>
+                  <span>50%</span>
+                  <span>25%</span>
+                  <span>0%</span>
+                </div>
+                <div class="live-chart-body">
+                  <div class="threshold-line"><span>50% 逃逸警戒线</span></div>
+                  <svg id="live-curve-svg" viewBox="0 0 400 150">
+                    <!-- Dynamic Polyline will grow here -->
+                    <path id="live-curve-path" d="" fill="none" stroke="#FF4B5C" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Points -->
+                    <g id="live-curve-points"></g>
+                  </svg>
+                  <div class="chart-x-axis" id="live-chart-x-axis">
+                    <!-- steps labels -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- 日志输出台 -->
+              <div class="console-log-wrapper">
+                <div class="console-header">
+                  <div class="dots"><span class="c-red"></span><span class="c-yellow"></span><span class="c-green"></span></div>
+                  <span>Dueling Double DQN 调度日志</span>
+                </div>
+                <div class="console-body" id="eval-console-log">
+                  <div class="console-line text-gray">等待测试配置并点击“开始对抗压力评估”...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右侧：评估结论 -->
+            <div class="evaluation-result glass-panel">
+              <h3>安全评估最终报告</h3>
+              
+              <!-- 初始占位 -->
+              <div class="result-placeholder" id="eval-result-placeholder">
+                <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                <p>等待评估流程执行完毕</p>
+              </div>
+
+              <!-- 报告结果主体 -->
+              <div class="result-content hidden" id="eval-result-content">
+                <div class="result-score-box">
+                  <div class="score-ring" id="result-score-ring">
+                    <span class="score-num" id="result-score-val">62</span>
+                    <span class="score-label">鲁棒性评分</span>
+                  </div>
+                  <div class="score-verdict">
+                    <div class="score-badge badge-red" id="result-risk-badge">高危绕过风险</div>
+                    <p class="score-text">主要弱点：<strong id="result-weak-modality">动态行为图</strong></p>
+                  </div>
+                </div>
+
+                <div class="vulnerability-details">
+                  <h4>脆弱点根源分析 (Root Cause)</h4>
+                  <p class="v-desc" id="result-weak-reason">
+                    该样本在跨模态扰动评估中，恶意置信度由 97.38% 下降至 41.2%，存在较高逃逸风险。
+                  </p>
+                </div>
+
+                <div class="hardening-summary">
+                  <h4>系统加固防御建议快照</h4>
+                  <ul class="hardening-bullets" id="result-hardening-snapshot">
+                    <!-- quick points -->
+                  </ul>
+                </div>
+
+                <div class="card-footer-buttons">
+                  <button class="btn btn-primary btn-block" id="btn-goto-hardening">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 11 11 13 15 9"/></svg>
+                    查看模型加固防御建议
+                  </button>
+                  <button class="btn btn-secondary btn-block" id="btn-goto-report">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    导出详细安全评估报告
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================= 5. 风险事件管理 (Incidents) ======================= -->
+        <section id="tab-incidents" class="tab-panel">
+          <div class="incidents-container glass-panel">
+            <div class="panel-header-row">
+              <div class="panel-title">
+                <h3>已记录的模型逃逸风险事件</h3>
+                <p class="text-gray text-xs">当样本的鲁棒性评估结果低于安全红线时，系统会自动在此生成异常绕过响应事件</p>
+              </div>
+              <div class="filter-controls">
+                <select class="form-control select-sm" id="filter-incident-risk">
+                  <option value="all">所有风险等级</option>
+                  <option value="high">高风险</option>
+                  <option value="mid">中风险</option>
+                </select>
+                <select class="form-control select-sm" id="filter-incident-status">
+                  <option value="all">所有处置状态</option>
+                  <option value="待处理">待处理</option>
+                  <option value="分析中">分析中</option>
+                  <option value="已加固">已加固</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive" style="margin-top: 15px;">
+              <table class="cyber-table">
+                <thead>
+                  <tr>
+                    <th>事件编号</th>
+                    <th>触发样本</th>
+                    <th>测试评估目标模型</th>
+                    <th>敏感脆弱模态</th>
+                    <th>逃逸评估风险等级</th>
+                    <th>发生时间</th>
+                    <th>状态</th>
+                    <th>管理操作</th>
+                  </tr>
+                </thead>
+                <tbody id="incidents-table-body">
+                  <!-- dynamic table row -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================= 6. 模型加固建议 (Hardening) ======================= -->
+        <section id="tab-hardening" class="tab-panel">
+          <div class="hardening-alert">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 10px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>根据跨模态鲁棒性压力测试检测到的风险，系统按模型弱点提取了针对性防御加固方案。</span>
+          </div>
+
+          <div class="hardening-layout">
+            <!-- 左侧：模型选择 -->
+            <div class="hardening-selector glass-panel">
+              <h3>选择目标模型引擎</h3>
+              <div class="model-cards-stack" id="hardening-model-stack">
+                <!-- dynamically loaded -->
+              </div>
+            </div>
+
+            <!-- 右侧：针对性加固指南 -->
+            <div class="hardening-content glass-panel" id="hardening-details-panel">
+              <div class="hardening-details-header">
+                <div>
+                  <h2 id="hardening-title">HMFNet 加固建议</h2>
+                  <p class="text-xs text-gray" style="margin-top: 4px;">当前鲁棒性评分：<strong class="text-red" id="hardening-score">62</strong> / 100 ➔ 脆弱点：<strong id="hardening-weak">行为图扰动敏感</strong></p>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btn-export-hardening">导出加固参数规范</button>
+              </div>
+
+              <div class="hardening-sections">
+                <!-- 1. 数据增强建议 -->
+                <div class="hardening-sec-item">
+                  <div class="sec-title-box">
+                    <span class="sec-icon icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                    <h4>1) 鲁棒性数据增强重训建议 (Data Augmentation)</h4>
+                  </div>
+                  <ul class="guideline-list" id="h-list-augment">
+                    <!-- aug bullets -->
+                  </ul>
+                </div>
+
+                <!-- 2. 模型结构建议 -->
+                <div class="hardening-sec-item">
+                  <div class="sec-title-box">
+                    <span class="sec-icon icon-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg></span>
+                    <h4>2) 模型架构抗扰动加固建议 (Architectural Defense)</h4>
+                  </div>
+                  <ul class="guideline-list" id="h-list-architecture">
+                    <!-- arch bullets -->
+                  </ul>
+                </div>
+
+                <!-- 3. 规则防御建议 -->
+                <div class="hardening-sec-item">
+                  <div class="sec-title-box">
+                    <span class="sec-icon icon-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37-1 9 .3 12.16 3.5c3.2 3.1 4.5 7.8 3.5 12.16"/></svg></span>
+                    <h4>3) 规则防护与策略调整策略 (Operational Policy)</h4>
+                  </div>
+                  <ul class="guideline-list" id="h-list-rules">
+                    <!-- rules bullets -->
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================= 7. 检测报告中心 (Reports) ======================= -->
+        <section id="tab-reports" class="tab-panel">
+          <div class="reports-container glass-panel">
+            <div class="panel-header-row">
+              <div class="panel-title">
+                <h3>多模态安全评估检测报告历史</h3>
+                <p class="text-gray text-xs">此处沉淀了所有样本在压力测试完成后的结构化评估档案，支持导出 PDF 及 Word 级文档。</p>
+              </div>
+            </div>
+
+            <div class="table-responsive" style="margin-top: 15px;">
+              <table class="cyber-table">
+                <thead>
+                  <tr>
+                    <th>报告编号</th>
+                    <th>待评估目标样本</th>
+                    <th>样本 MD5 签名</th>
+                    <th>目标测试模型</th>
+                    <th>绕过风险评定</th>
+                    <th>评估生成时间</th>
+                    <th>鲁棒评分</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-table-body">
+                  <!-- dynamic table rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================= 8. 系统配置管理 (Settings) ======================= -->
+        <section id="tab-settings" class="tab-panel">
+          <div class="settings-grid">
+            <!-- 基础设置 -->
+            <div class="glass-panel settings-card">
+              <h3>多模态引擎参数配置</h3>
+              <div class="form-group" style="margin-top: 15px;">
+                <label>默认评估决策阈值 (Threshold)</label>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                  <input type="range" class="form-range slider-blue" min="10" max="90" value="50" id="settings-threshold">
+                  <span id="settings-threshold-val" class="code-font text-blue">50%</span>
+                </div>
+                <p class="text-xs text-gray" style="margin-top: 5px;">设置强化学习引擎判定逃逸的置信度分界线。低于此分界线判定模型检测被成功绕过。</p>
+              </div>
+
+              <div class="form-group">
+                <label>概念时间漂移惩罚因子 (Concept Drift Penalty)</label>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                  <input type="range" class="form-range slider-purple" min="0" max="100" value="15" id="settings-drift">
+                  <span id="settings-drift-val" class="code-font text-purple">0.15</span>
+                </div>
+                <p class="text-xs text-gray" style="margin-top: 5px;">设置跨年度（最大6年）检测模型时间泛化衰减度惩罚项系数。</p>
+              </div>
+
+              <div class="form-group">
+                <label>沙箱运行超时设定 (Sandbox Trace Limit)</label>
+                <input type="number" class="form-control" value="60" min="10" max="600">
+                <p class="text-xs text-gray" style="margin-top: 5px;">设置 PE 动态行为在沙箱追踪过程中的最长秒数限制。</p>
+              </div>
+            </div>
+
+            <!-- DQN配置 -->
+            <div class="glass-panel settings-card">
+              <h3>Dueling Double DQN 核心超参数</h3>
+              
+              <div class="form-group" style="margin-top: 15px;">
+                <label>学习率 (Learning Rate / Alpha)</label>
+                <input type="text" class="form-control code-font" value="0.00025">
+              </div>
+
+              <div class="form-group">
+                <label>折扣系数 (Discount Factor / Gamma)</label>
+                <input type="text" class="form-control code-font" value="0.99">
+              </div>
+
+              <div class="form-group">
+                <label>探索因子衰减率 (Epsilon Decay)</label>
+                <input type="text" class="form-control code-font" value="0.995">
+              </div>
+
+              <div class="form-group">
+                <label>神经网络隐藏层配置 (Hidden Layers)</label>
+                <input type="text" class="form-control code-font" value="[256, 256]">
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+            <button class="btn btn-primary" onclick="alert('系统参数保存成功！')">保存全局配置</button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ======================= 弹窗组件：报告详情弹窗 (Modal) ======================= -->
+  <div class="modal-backdrop hidden" id="report-modal">
+    <div class="modal-container glass-panel">
+      <div class="modal-header">
+        <h3>多模态恶意软件智能检测与鲁棒性评估报告</h3>
+        <button class="modal-close-btn" id="btn-close-modal">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body" id="modal-report-printable">
+        <div class="printable-header">
+          <h2>MalGuard-RL 安全评估分析报告</h2>
+          <p class="meta">生成时间: <span id="m-rep-date">-</span> | 报告编号: <span id="m-rep-id">-</span></p>
+        </div>
+
+        <div class="printable-section">
+          <h4>1. 样本指纹元信息</h4>
+          <div class="print-meta-grid">
+            <div><span>样本名称</span><strong id="m-rep-name">-</strong></div>
+            <div><span>文件 MD5</span><strong class="code-font" id="m-rep-md5">-</strong></div>
+            <div><span>评测模型</span><strong id="m-rep-model">-</strong></div>
+            <div><span>安全评定</span><strong class="text-red" id="m-rep-verdict">-</strong></div>
+          </div>
+        </div>
+
+        <div class="printable-section">
+          <h4>2. 跨模态对抗鲁棒性指标</h4>
+          <div style="display: flex; gap: 40px; margin-top: 10px;">
+            <div class="print-metric">
+              <span class="label">鲁棒性健康度评分</span>
+              <strong class="val text-orange" id="m-rep-score">-</strong>
+            </div>
+            <div class="print-metric">
+              <span class="label">主要脆弱维度</span>
+              <strong class="val" id="m-rep-weak">-</strong>
+            </div>
+            <div class="print-metric">
+              <span class="label">绕过风险率</span>
+              <strong class="val text-red" id="m-rep-bypass">-</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="printable-section">
+          <h4>3. DQN 压力评估路径明细</h4>
+          <table class="print-table">
+            <thead>
+              <tr>
+                <th>测试步数</th>
+                <th>扰动模态动作</th>
+                <th>模型置信度变化</th>
+                <th>影响详情</th>
+              </tr>
+            </thead>
+            <tbody id="m-rep-steps-body">
+              <!-- filled -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="printable-section">
+          <h4>4. 深度加固防范方针</h4>
+          <div class="print-hardening-box">
+            <h5>数据增强策略：</h5>
+            <ul id="m-rep-hard-aug"></ul>
+            <h5 style="margin-top: 10px;">模型结构加固：</h5>
+            <ul id="m-rep-hard-arch"></ul>
+          </div>
+        </div>
+
+        <div class="printable-footer">
+          <p>由 MalGuard-RL 跨模态鲁棒评估引擎自动检测生成</p>
+          <p>本报告仅供企业研究室、开发团队及安全团队模型加固测试参考</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-modal-print">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          打印/导出 PDF
+        </button>
+        <button class="btn btn-primary" id="btn-modal-json">导出 JSON 元数据</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Entry Script -->
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
